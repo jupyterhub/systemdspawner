@@ -252,7 +252,8 @@ variable to this.
 c.SystemdSpawner.default_shell = '/bin/bash'
 ```
 
-If not set, the user's login shell is used.
+Default value is the environment value of `SHELL` and in case if it is not set, `/bin/bash`.
+If it is set to empty value or `None`, the user's login shell is used.
 
 ### `extra_paths`
 
