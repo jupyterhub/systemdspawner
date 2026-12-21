@@ -277,13 +277,18 @@ allows differentiating between multiple jupyterhubs with Systemd Spawner on the 
 machine. Should contain only [a-zA-Z0-9_-].
 
 ```python
-c.SystemdSpawner.unit_name_template = 'jupyter-{USERNAME}-singleuser'
+c.SystemdSpawner.unit_name_template = 'jupyter-{USERNAME}-singleuser-{SERVERNAME}'
 ```
 
 `{USERNAME}` and `{USERID}` in this configuration value will be expanded to the
-appropriate values for the user being spawned.
+appropriate values for the user being spawned whereas `{SERVERNAME}` will be expanded
+to the name of the named server.
 
-Defaults to `jupyter-{USERNAME}-singleuser`
+Note that systemd unit files have a limit on the number of characters in its name and
+if the entirety of the unit name exceeds this limit, a safe unique slug will be prefixed
+and name will be truncated to the limit.
+
+Defaults to `jupyter-{USERNAME}-singleuser-{SERVERNAME}`
 
 ### `unit_extra_properties`
 

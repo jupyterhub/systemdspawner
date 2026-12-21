@@ -38,6 +38,9 @@ jobs:
           - python-version: "3.12"
             pip-install-spec: "jupyterhub==5.*"
             runs-on: ubuntu-24.04
+          - python-version: "3.12"
+            pip-install-spec: "jupyterhub==6.*"
+            runs-on: ubuntu-24.04
 
           # latest version of python and jupyterhub (including pre-releases)
           - python-version: "3.x"
