@@ -6,7 +6,7 @@ import warnings
 from traitlets import Int, Bool, Unicode, List, Dict
 
 from systemdspawner import systemd
-from systemdspawner.slugs import safe_slug
+from escapism import safe_slug
 
 from jupyterhub.spawner import Spawner
 from jupyterhub.utils import random_port
@@ -148,15 +148,6 @@ class SystemdSpawner(Spawner):
         """,
     ).tag(config=True)
 
-    # Unique names for the unit names by appending hashes at the end.
-    unique_systemd_unit_name = Bool(
-        True,
-        help="""
-        Ensure unique names for systemd service units by appending random hash
-        to the end of the name
-        """,
-    ).tag(config=True)
-
     # Maximum length that is safe for systemd units.
     max_unit_length = Int(248)
 
@@ -167,8 +158,8 @@ class SystemdSpawner(Spawner):
         self.unit_name = safe_slug(
             self._expand_user_vars(self.unit_name_template),
             max_length=self.max_unit_length,
-            avoid_collisions=self.unique_systemd_unit_name,
         )
+        print("QQQQ", self.unit_name)
 
         self.log.debug(
             "user:%s Initialized spawner with unit %s", self.user.name, self.unit_name
