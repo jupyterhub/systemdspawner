@@ -159,7 +159,6 @@ class SystemdSpawner(Spawner):
             self._expand_user_vars(self.unit_name_template),
             max_length=self.max_unit_length,
         )
-        print("QQQQ", self.unit_name)
 
         self.log.debug(
             "user:%s Initialized spawner with unit %s", self.user.name, self.unit_name
