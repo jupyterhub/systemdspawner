@@ -3,7 +3,7 @@ import os
 import pwd
 import sys
 import warnings
-from traitlets import Int, Bool, Unicode, List, Dict
+from traitlets import Int, Bool, Unicode, List, Dict, validate
 
 from systemdspawner import systemd
 from escapism import safe_slug
@@ -44,10 +44,21 @@ class SystemdSpawner(Spawner):
     ).tag(config=True)
 
     default_shell = Unicode(
-        None,
+        os.environ.get("SHELL", "/bin/bash"),
         allow_none=True,
         help="Default shell for users on the notebook terminal",
     ).tag(config=True)
+
+    @validate('default_shell')
+    def _validate_default_shell(self, proposal):
+        """Ensure default_shell is set to non empty value when dynamic_users is enabled."""
+        r = proposal['value']
+        if self.dynamic_users and (r is None or not r):
+            raise ValueError(
+                    "Valid default_shell must be set when dynamic_users is enabled."
+                )
+        else:
+            return r
 
     extra_paths = List(
         [],
@@ -138,6 +149,17 @@ class SystemdSpawner(Spawner):
         information.
         """,
     ).tag(config=True)
+
+    @validate('dynamic_users')
+    def _validate_dynamic_users(self, proposal):
+        """Ensure dynamic_users is set to False when default_shell is None or empty."""
+        r = proposal['value']
+        if (self.default_shell is None or not self.default_shell) and r:
+            raise ValueError(
+                    "dynamic_users cannot be used when default_shell is None or empty."
+                )
+        else:
+            return r
 
     slice = Unicode(
         None,
@@ -278,6 +300,8 @@ class SystemdSpawner(Spawner):
             working_dir = env["HOME"]
             # Set uid, gid = None so we don't set them
             uid = gid = None
+            # Set default shell
+            env["SHELL"] = self.default_shell
         else:
             try:
                 unix_username = self._expand_user_vars(self.username_template)
@@ -291,6 +315,7 @@ class SystemdSpawner(Spawner):
                 working_dir = pwnam.pw_dir
             else:
                 working_dir = self._expand_user_vars(self.user_workingdir)
+            env["SHELL"] = self.default_shell or pwnam.pw_shell
 
         if self.isolate_tmp:
             properties["PrivateTmp"] = "yes"
@@ -304,8 +329,6 @@ class SystemdSpawner(Spawner):
             if current_or_default_path:
                 new_path_list.append(current_or_default_path)
             env["PATH"] = ":".join(new_path_list)
-
-        env["SHELL"] = self.default_shell or pwnam.pw_shell
 
         if self.mem_limit is not None:
             properties["MemoryAccounting"] = "yes"
